@@ -36,12 +36,7 @@
       "src/pipeline.js"
     ],
     "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
+      "target": "nsis",
         }
       ],
       "icon": "assets/sync-grow-ai.ico",
