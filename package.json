@@ -36,10 +36,15 @@
       "src/pipeline.js"
     ],
     "win": {
+  "target": [
+    {
       "target": "nsis",
-      "icon": "assets/sync-grow-ai.ico",
-      "publisherName": "SYNC GROW AI"
-    },
+      "arch": ["x64"]
+    }
+  ],
+  "icon": "assets/sync-grow-ai.ico",
+  "publisherName": "SYNC GROW AI"
+},
     "nsis": {
       "oneClick": false,
       "perMachine": false,
