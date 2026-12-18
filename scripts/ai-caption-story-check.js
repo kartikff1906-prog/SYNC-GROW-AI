@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('assert');
+const fs=require('fs');
+const AI=require('../src/ai-vision-engine');
+const scenes=[{id:'s1',narration:'Start your day with a clear plan.',durationSeconds:4},{id:'s2',narration:'Build a habit one step at a time.',durationSeconds:5}];
+const report=AI.normalizeCaptionStory({overall_assessment:'Clear message.',hook_review:'Good opening.',flow_review:'Logical progression.',ending_review:'Could use a stronger close.',priority_actions:['Tighten the opening'],scenes:[{scene_id:'s1',optimized_caption:'Plan your day with clarity.',on_screen_title:'Start Strong',story_purpose:'Hook',reason:'More concise.',confidence:.92,reading_pace:'balanced'},{scene_id:'unknown',optimized_caption:'Ignore'}]},scenes);
+assert.strictEqual(report.scenes.length,1);
+assert.strictEqual(report.scenes[0].sceneId,'s1');
+assert.strictEqual(report.scenes[0].confidence,.92);
+assert(report.notice.includes('proposal only'));
+const main=fs.readFileSync('src/main.js','utf8'),preload=fs.readFileSync('src/preload.js','utf8'),renderer=fs.readFileSync('src/renderer.js','utf8');
+assert(main.includes("video-project:caption-story-optimize")&&main.includes('AIVisionEngine.optimizeCaptionStory'));
+assert(preload.includes('optimizeVideoProjectCaptions'));
+assert(renderer.includes('AI Caption & Storytelling')&&renderer.includes('optimizeVideoProjectCaptions'));
+console.log('AI caption/story proposal normalization and IPC/UI wiring checks passed.');

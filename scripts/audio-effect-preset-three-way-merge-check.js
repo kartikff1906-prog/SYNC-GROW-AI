@@ -1,0 +1,17 @@
+const assert=require('assert');
+const {merge}=require('../src/audio-preset-three-way-merge.js');
+const base={name:'Voice',category:'Podcast',values:{reverb:.1,delayMs:0},automation:[]};
+const local={...base,values:{...base.values,reverb:.4}};
+const incoming={...base,category:'Music'};
+const disjoint=merge(base,local,incoming);
+assert.strictEqual(disjoint.ok,true);
+assert.strictEqual(disjoint.merged.values.reverb,.4);
+assert.strictEqual(disjoint.merged.category,'Music');
+const overlap=merge(base,local,{...base,values:{...base.values,reverb:.8}});
+assert.strictEqual(overlap.ok,false);
+assert.deepStrictEqual(overlap.conflicts,['values']);
+const same=merge(base,local,{...base,values:{...base.values,reverb:.4}});
+assert.strictEqual(same.ok,true);
+assert.strictEqual(same.merged.values.reverb,.4);
+assert.strictEqual(merge(null,local,incoming).ok,false);
+console.log('Three-way merge: disjoint edits combine, overlapping edits conflict, identical edits converge, missing base is rejected.');

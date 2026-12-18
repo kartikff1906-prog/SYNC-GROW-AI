@@ -1,0 +1,13 @@
+const fs=require('fs');
+const assert=require('assert');
+const renderer=fs.readFileSync('src/renderer.js','utf8');
+const graphBlock=renderer.slice(renderer.indexOf("panel.querySelectorAll('[data-effect-automation-graph]')"),renderer.indexOf("panel.querySelectorAll('[data-audio-automation-graph]')"));
+assert(graphBlock.includes("graph.addEventListener('click'"),'click-to-add handler missing');
+assert(graphBlock.includes('Math.round(seconds*fps)/fps'),'frame-grid snapping missing');
+assert(graphBlock.includes("A keyframe already exists on this frame"),'duplicate-frame guard missing');
+assert(graphBlock.includes("setAttribute('tabindex','0')"),'keyframes are not keyboard focusable');
+assert(graphBlock.includes("setAttribute('role','slider')"),'keyframes lack slider semantics');
+for(const key of ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']) assert(graphBlock.includes(key),`keyboard adjustment ${key} missing`);
+assert(graphBlock.includes('audioEffectValueAt(clip,name,time)'),'new keyframe does not preserve interpolated values for other effect parameters');
+assert(graphBlock.includes('recordAudioEdit()')&&graphBlock.includes('persistAudioTimeline().then(renderAudioTimeline)'),'direct edits do not persist or enter history');
+console.log('Direct graph keyframe creation, frame snapping, duplicate protection and keyboard editing verified.');

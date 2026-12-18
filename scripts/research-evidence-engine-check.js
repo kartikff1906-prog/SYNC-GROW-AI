@@ -1,0 +1,10 @@
+'use strict';
+const assert=require('assert');
+const Engine=require('../src/research-evidence-engine');
+const feed=`<?xml version="1.0"?><rss version="2.0"><channel><item><title>Example AI creator update</title><link>https://example.com/story</link><pubDate>Tue, 15 Dec 2026 10:00:00 GMT</pubDate><description><![CDATA[<p>Public source summary.</p>]]></description><source>Example News</source></item><item><title>Second result</title><link>http://insecure.example/story</link><pubDate>not-a-date</pubDate></item></channel></rss>`;
+const parsed=Engine.parseRss(feed,'https://feeds.example.com/rss.xml');
+assert.strictEqual(parsed.length,2);assert.strictEqual(parsed[0].title,'Example AI creator update');assert.strictEqual(parsed[0].url,'https://example.com/story');assert.ok(parsed[0].publishedAt);assert.strictEqual(parsed[0].verificationStatus,'unverified');assert.strictEqual(parsed[1].publishedAt,'');assert.strictEqual(parsed[1].url,'');
+assert.ok(Engine.isPrivateAddress('127.0.0.1'));assert.ok(Engine.isPrivateAddress('10.0.0.2'));assert.ok(Engine.isPrivateAddress('192.168.1.4'));assert.ok(!Engine.isPrivateAddress('8.8.8.8'));
+const db={};const state=Engine.ensure(db);assert.ok(Array.isArray(state.items));assert.ok(Array.isArray(state.runs));const reviewItem={id:'abc',verificationStatus:'unverified'};state.items.push(reviewItem);assert.strictEqual(Engine.markReviewed(db,'abc','reviewed','Inspected article page').ok,true);assert.strictEqual(reviewItem.reviewStatus,'reviewed');assert.strictEqual(Engine.markReviewed(db,'abc','verified','').ok,false);assert.strictEqual(Engine.list(db).summary.unverified,0);
+const url=Engine.googleNewsFeed('creator AI video','en-IN','IN');assert.ok(url.startsWith('https://news.google.com/rss/search?q='));
+(async()=>{await assert.rejects(()=>Engine.validatePublicHttpsUrl('http://example.com/feed.xml'),/HTTPS/);await assert.rejects(()=>Engine.validatePublicHttpsUrl('https://127.0.0.1/feed.xml'),/Local and IP/);console.log('Research evidence engine checks passed');})().catch(e=>{console.error(e);process.exit(1)});

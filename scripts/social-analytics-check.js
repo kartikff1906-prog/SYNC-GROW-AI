@@ -1,0 +1,11 @@
+const assert=require('assert');
+const S=require('../src/social-connectors');
+assert.strictEqual(typeof S.syncAnalytics,'function');
+assert.strictEqual(typeof S.refreshToken,'function');
+const status=S.publicStatus({socialAccounts:{youtube:{accessToken:'do-not-leak',accountName:'Test Channel',lastSyncedAt:'2026-12-17T00:00:00.000Z'}}});
+const yt=status.find(x=>x.id==='youtube');
+assert.strictEqual(yt.connected,true);
+assert.strictEqual(yt.lastSyncedAt,'2026-12-17T00:00:00.000Z');
+assert(!JSON.stringify(status).includes('do-not-leak'));
+assert(!JSON.stringify(status).includes('refreshToken'));
+console.log('Phase 13 authorized analytics sync surface, refresh helper and token redaction checks passed.');

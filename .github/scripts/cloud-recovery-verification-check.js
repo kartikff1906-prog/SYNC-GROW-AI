@@ -1,0 +1,17 @@
+'use strict';
+const assert = require('assert');
+const path = require('path');
+const V = require('../src/cloud-recovery-verification');
+const now = 1700000000000;
+const verification = { ok: true, manifest: { id: 'backup_1', files: [{ name: 'workspace.json', size: 12, sha256: 'abc' }] } };
+const record = V.createVerificationRecord({ provider: 'google_drive', backupId: 'backup_1', stagingPath: path.resolve('/tmp/staging/backup'), verification, now });
+assert.equal(record.fileCount, 1);
+assert.equal(record.totalBytes, 12);
+assert(V.isFresh(record, { provider: 'google_drive', backupId: 'backup_1', now: now + 1000 }));
+assert(!V.isFresh(record, { provider: 'dropbox', backupId: 'backup_1', now: now + 1000 }));
+assert(!V.isFresh(record, { provider: 'google_drive', backupId: 'backup_1', now: now + V.MAX_AGE_MS + 1 }));
+assert(V.safeStagingPath('/tmp/staging/backup', '/tmp/staging'));
+assert(!V.safeStagingPath('/tmp/staging-evil/backup', '/tmp/staging'));
+assert.throws(() => V.validateSource('unknown', 'backup_1'));
+assert.throws(() => V.createVerificationRecord({ provider: 'google_drive', backupId: 'backup_1', stagingPath: '/tmp/x', verification: { ok: false } }));
+console.log('Cloud recovery verification checks passed.');

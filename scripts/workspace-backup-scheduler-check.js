@@ -1,0 +1,9 @@
+'use strict';
+const assert=require('assert');const fs=require('fs');const os=require('os');const path=require('path');const S=require('../src/workspace-backup-scheduler');
+const root=fs.mkdtempSync(path.join(os.tmpdir(),'sync-grow-scheduler-'));const file=path.join(root,'scheduler.json'),data=path.join(root,'data'),backups=path.join(root,'backups');
+let c=S.configure(file,{enabled:true,cadence:'daily',retentionCount:4},new Date('2026-01-01T00:00:00Z'));assert.strictEqual(c.settings.retentionCount,5);assert.strictEqual(c.settings.nextRunAt,'2026-01-02T00:00:00.000Z');
+let calls=0;let r=S.tick({file,dataDir:data,backupRoot:backups,now:new Date('2026-01-01T12:00:00Z'),createBackup:()=>{calls++;return {ok:true,backup:{id:'b1'}}}});assert(!r.ran);r=S.tick({file,dataDir:data,backupRoot:backups,now:new Date('2026-01-02T00:00:01Z'),createBackup:()=>{calls++;return {ok:true,backup:{id:'b1'}}}});assert(r.ok&&r.ran);assert.strictEqual(calls,1);assert.strictEqual(S.status(file).settings.lastBackupId,'b1');
+S.configure(file,{enabled:true,cadence:'weekly'},new Date('2026-01-02T00:00:00Z'));assert.strictEqual(S.status(file).settings.nextRunAt,'2026-01-09T00:00:00.000Z');
+S.configure(file,{enabled:false});assert.strictEqual(S.status(file).settings.nextRunAt,null);
+const hist=path.join(root,'health.json');S.appendHistory(hist,{action:'verify',backupId:'b1',status:'success'});assert.strictEqual(S.history(hist)[0].backupId,'b1');const ready=S.recoveryReadiness({settings:{enabled:true,cadence:'daily'},backups:[{id:'b1',createdAt:new Date().toISOString(),verified:true}]});assert.strictEqual(ready.score,100);assert.strictEqual(ready.level,'ready');const stale=S.recoveryReadiness({settings:{enabled:false,cadence:'daily'},backups:[]});assert.strictEqual(stale.score,0);
+fs.rmSync(root,{recursive:true,force:true});console.log('Workspace backup scheduler checks passed.');

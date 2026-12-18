@@ -1,0 +1,17 @@
+'use strict';
+const fs=require('fs');
+const crypto=require('crypto');
+const path=require('path');
+const {plan}=require('./creative-asset-optimizer');
+function hashFile(file){const h=crypto.createHash('sha256');const fd=fs.openSync(file,'r');try{const b=Buffer.allocUnsafe(1024*1024);let n;while((n=fs.readSync(fd,b,0,b.length,null))>0)h.update(b.subarray(0,n));return h.digest('hex');}finally{fs.closeSync(fd);}}
+function inspect(assets,{profiles=[]}={}){
+ const rows=(Array.isArray(assets)?assets:[]).map(a=>{let stat=null,sha256=null;try{stat=fs.statSync(a.path);if(stat.isFile()&&stat.size>0)sha256=hashFile(a.path);}catch(_){}return {...a,exists:!!(stat&&stat.isFile()),actualSize:stat?.size||0,sha256};});
+ const hashGroups=new Map();for(const a of rows){if(!a.sha256)continue;const group=hashGroups.get(a.sha256)||[];group.push(a);hashGroups.set(a.sha256,group);}
+ const duplicates=[...hashGroups.values()].filter(g=>g.length>1).map(g=>({sha256:g[0].sha256,size:g[0].actualSize,assets:g.map(a=>({id:a.id,name:a.name,path:a.path,postId:a.postId}))}));
+ const recommendations=[],estimates=[];let totalBytes=0,missing=0;for(const a of rows){if(!a.exists){missing++;recommendations.push({type:'missing_asset',assetId:a.id,title:'Relink missing asset',detail:`${a.name||a.path} is not currently accessible.`,safeAction:'Review the asset link; no file changes made.'});continue;}totalBytes+=a.actualSize;const ext=path.extname(a.path).toLowerCase();if(['.png','.jpg','.jpeg','.webp','.mp4','.mov','.mkv','.webm','.m4v'].includes(ext)){const p=plan(a,profiles[0]||{});if(p.ok){const ratio=p.kind==='image'?0.65:0.78;const estimated=Math.round(a.actualSize*ratio);estimates.push({assetId:a.id,kind:p.kind,sourceBytes:a.actualSize,estimatedOutputBytes:estimated,estimatedSavingsBytes:a.actualSize-estimated,assumption:p.kind==='image'?'Planning heuristic: 35% smaller than source; actual result varies by image content.':'Planning heuristic: 22% smaller than source; actual result varies by codec, duration and content.'});}}
+ }
+ for(const g of duplicates)recommendations.push({type:'duplicate_review',title:'Review duplicate assets',detail:`${g.assets.length} linked files have identical SHA-256 content (${g.size} bytes each).`,assetIds:g.assets.map(a=>a.id),safeAction:'Compare references before manually removing duplicate links; files are never deleted automatically.'});
+ for(const e of estimates)if(e.estimatedSavingsBytes>0)recommendations.push({type:'optimization_candidate',assetId:e.assetId,title:'Consider an optimized derivative',detail:`Estimated ${e.estimatedSavingsBytes} bytes (${(e.estimatedSavingsBytes/1024/1024).toFixed(2)} MiB) potential saving.`,safeAction:'Run Optimize to create a separate derivative; original remains untouched.'});
+ return {generatedAt:new Date().toISOString(),assetCount:rows.length,existingAssets:rows.length-missing,missingAssets:missing,totalExistingBytes:totalBytes,duplicateGroups:duplicates,duplicateBytesPotentiallyRedundant:duplicates.reduce((n,g)=>n+g.size*(g.assets.length-1),0),estimates,recommendations,cleanupPolicy:'Suggestions only. No source, optimized output, or asset link is deleted or modified.',limitations:['Output-size estimates are heuristics, not guaranteed savings.','Duplicate detection compares full SHA-256 content; identical files may be intentionally linked to multiple posts.','Filesystem hashing reads each accessible asset and may take time for large libraries.']};
+}
+module.exports={inspect,hashFile};

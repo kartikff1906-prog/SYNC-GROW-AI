@@ -1,0 +1,17 @@
+'use strict';
+const assert=require('assert'),fs=require('fs');
+const main=fs.readFileSync(require.resolve('../src/main'),'utf8');
+const preload=fs.readFileSync(require.resolve('../src/preload'),'utf8');
+const renderer=fs.readFileSync(require.resolve('../src/renderer'),'utf8');
+assert(main.includes("require('./backup-reliability-intelligence')"));
+assert(main.includes("workspace-backup:reliability:analyze"));
+assert(main.includes("workspace-backup:reliability:export"));
+assert(main.includes("dialog.showSaveDialog"));
+assert(preload.includes('getBackupReliabilityAnalysis'));
+assert(preload.includes('exportBackupCertification'));
+assert(renderer.includes('backupReliabilityDashboard'));
+assert(renderer.includes('refreshBackupReliability'));
+assert(renderer.includes('exportBackupCertification'));
+assert(renderer.includes('drillSuccessRate'));
+assert(renderer.includes('metadataIssues'));
+console.log('OMEGA recovery certification dashboard UI and IPC wiring checks passed.');

@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('assert');
+const fs=require('fs');
+const R=require('../src/video-project-renderer');
+const main=fs.readFileSync('src/main.js','utf8');
+const preload=fs.readFileSync('src/preload.js','utf8');
+const renderer=fs.readFileSync('src/renderer.js','utf8');
+assert.strictEqual(typeof R.createSceneVideoPreview,'function');
+const source=R.createSceneVideoPreview.toString();
+assert(source.includes('sourceStartSeconds'),'Preview must honor source in-points after trimming.');
+assert(source.includes('scene.duration'),'Preview must honor the edited scene duration.');
+assert(source.includes('libx264')&&source.includes('format=yuv420p'),'Preview must produce browser-compatible H.264 MP4.');
+assert(source.includes('12*1024*1024')||source.includes('maxBytes'),'Preview must enforce a bounded transfer size.');
+assert(main.includes("video-project:preview-scene-video")&&main.includes('createSceneVideoPreview'),'Scene preview IPC must use the FFmpeg renderer.');
+assert(preload.includes('previewVideoProjectScene')&&preload.includes('video-project:preview-scene-video'),'Scene preview API must be exposed through preload.');
+assert(renderer.includes('data-scene-video-play')&&renderer.includes('data-scene-video-player'),'Scene cards must expose play and player slots.');
+assert(renderer.includes('previewVideoProjectScene')&&renderer.includes('controls playsinline'),'UI must offer native playback and seeking controls.');
+console.log('Playable scene preview rendering, secure IPC, preload bridge and seek/scrub UI checks passed.');

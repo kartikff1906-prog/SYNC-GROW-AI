@@ -1,0 +1,106 @@
+{
+  "name": "sync-grow-ai",
+  "version": "1.60.0",
+  "description": "SYNC GROW AI \u2014 Professional AI Creator Desktop Studio",
+  "main": "src/main.js",
+  "author": "SYNC GROW AI",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64",
+    "check": "node scripts/run-check.js",
+    "remotion:studio": "remotion studio video-engine/remotion/src/index.jsx",
+    "remotion:render": "remotion render video-engine/remotion/src/index.jsx CreatorReel output/creator-reel.mp4",
+    "media:check": "node scripts/media-engine-check.js"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.syncgrowai.desktop",
+    "productName": "SYNC GROW AI",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json",
+      "README.md",
+      "SECURITY.md",
+      "THIRD_PARTY_NOTICES.md",
+      "video-engine/**/*",
+      "AGENT_MEMORY_DESIGN.md",
+      "OPENMONTAGE_AGPL_NOTICE.md",
+      "src/pipeline.js"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/sync-grow-ai.ico",
+      "publisherName": "SYNC GROW AI"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "SYNC GROW AI",
+      "installerIcon": "assets/sync-grow-ai.ico",
+      "uninstallerIcon": "assets/sync-grow-ai.ico",
+      "installerHeaderIcon": "assets/sync-grow-ai.ico",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "displayLanguageSelector": false
+    },
+    "asarUnpack": [
+      "node_modules/ffmpeg-static/**/*",
+      "node_modules/ffprobe-static/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "assets/sync-grow-ai-logo.png",
+        "to": "brand/sync-grow-ai-logo.png"
+      },
+      {
+        "from": "INSTALL_MEDIA_STACK.bat",
+        "to": "INSTALL_MEDIA_STACK.bat"
+      },
+      {
+        "from": "scripts/install-media-stack.ps1",
+        "to": "scripts/install-media-stack.ps1"
+      },
+      {
+        "from": "THIRD_PARTY_NOTICES.md",
+        "to": "THIRD_PARTY_NOTICES.md"
+      },
+      {
+        "from": "OPENMONTAGE_AGPL_NOTICE.md",
+        "to": "OPENMONTAGE_AGPL_NOTICE.md"
+      },
+      {
+        "from": "AGENT_MEMORY_DESIGN.md",
+        "to": "AGENT_MEMORY_DESIGN.md"
+      }
+    ],
+    "artifactName": "SYNC-GROW-AI-Setup-${version}-${arch}.${ext}"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "ffprobe-static": "^3.1.0",
+    "remotion": "^4.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "@remotion/cli": "^4.0.0",
+    "hyperframes": "0.10.46"
+  }
+}

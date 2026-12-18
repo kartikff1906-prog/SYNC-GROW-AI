@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const renderer=fs.readFileSync('src/renderer.js','utf8');
+const preload=fs.readFileSync('src/preload.js','utf8');
+const main=fs.readFileSync('src/main.js','utf8');
+for(const marker of ['Unified Cloud Backup Control Center 2.0','unifiedCloudBackup','unifiedCloudTargets','replicateCloudBackup','compareUnifiedCloud','unifiedCloudComparison'])assert.ok(renderer.includes(marker),`Missing unified cloud UI marker: ${marker}`);
+for(const method of ['uploadBackupToGoogleDrive','uploadBackupToDropbox','uploadBackupToOneDrive','listGoogleDriveBackups','listDropboxBackups','listOneDriveBackups'])assert.ok(preload.includes(method),`Missing provider bridge: ${method}`);
+for(const marker of ["workspace-backup:google-upload","workspace-backup:dropbox-upload","workspace-backup:onedrive-upload",'Local backup integrity verification failed. Upload blocked.'])assert.ok(main.includes(marker),`Missing guarded provider upload: ${marker}`);
+assert.ok(renderer.includes('Uploads run sequentially; a partial success is possible.'),'Partial-success warning must be explicit');
+assert.ok(renderer.includes('Comparison uses backup IDs and provider inventory metadata'),'Inventory comparison limitation must be explicit');
+console.log('Unified cloud backup control center checks passed.');

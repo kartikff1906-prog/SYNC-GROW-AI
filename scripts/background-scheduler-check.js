@@ -1,0 +1,14 @@
+const assert=require('assert');
+const Engine=require('../src/scheduled-operations-engine');
+const db={}; const now=new Date('2026-12-17T06:00:00.000Z');
+const created=Engine.create(db,{title:'Morning review',type:'performance_review',cadence:'daily',dueAt:'2026-12-17T06:01:00.000Z'},now);
+assert(created.ok); assert.strictEqual(Engine.claimDueNotifications(db,new Date('2026-12-17T06:00:30.000Z')).length,0);
+const first=Engine.claimDueNotifications(db,new Date('2026-12-17T06:01:00.000Z'));
+assert.strictEqual(first.length,1); assert.strictEqual(first[0].missed,false);
+assert.strictEqual(Engine.claimDueNotifications(db,new Date('2026-12-17T06:02:00.000Z')).length,0,'same due timestamp must notify once');
+const snoozed=Engine.snooze(db,created.item.id,60,new Date('2026-12-17T06:02:00.000Z')); assert(snoozed.ok);
+assert.strictEqual(Engine.claimDueNotifications(db,new Date('2026-12-17T07:02:00.000Z')).length,1,'snooze creates a new notification key');
+const missedDb={}; const old=Engine.create(missedDb,{title:'Missed',dueAt:'2026-12-17T06:00:00.000Z',cadence:'once'},new Date('2026-12-17T05:00:00.000Z')); assert(old.ok);
+const missed=Engine.claimDueNotifications(missedDb,new Date('2026-12-18T07:00:00.000Z')); assert.strictEqual(missed.length,1); assert.strictEqual(missed[0].missed,true);
+assert.strictEqual(Engine.claimDueNotifications(missedDb,new Date('2026-12-18T07:01:00.000Z')).length,0);
+console.log('Background scheduler checks passed');

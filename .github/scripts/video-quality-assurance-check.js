@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('assert');
+const {parseProbeData,analyzeQuality}=require('../src/video-quality-assurance');
+const probe={format:{duration:'30.0',size:'5000000'},streams:[{codec_type:'video',codec_name:'h264',width:1080,height:1920},{codec_type:'audio',codec_name:'aac',sample_rate:'48000',channels:2}]};
+const parsed=parseProbeData(probe);
+assert.strictEqual(parsed.hasVideo,true);assert.strictEqual(parsed.hasAudio,true);assert.strictEqual(parsed.duration,30);assert.strictEqual(parsed.width,1080);
+let qa=analyzeQuality({probe,expectedDuration:30,expectedWidth:1080,expectedHeight:1920,diagnosticLog:''});
+assert.strictEqual(qa.status,'passed');assert.strictEqual(qa.warningCount,0);
+qa=analyzeQuality({probe:{format:{duration:'20',size:'1234'},streams:[{codec_type:'video',codec_name:'h264',width:720,height:1280}]},expectedDuration:30,expectedWidth:1080,expectedHeight:1920,diagnosticLog:'black_start:2.000 black_end:4.500 black_duration:2.500\\nsilence_start:5.000 silence_duration:3.000'});
+assert.strictEqual(qa.status,'review');assert(qa.warnings.some(x=>x.includes('black segment')));assert(qa.warnings.some(x=>x.includes('silence')));assert(qa.warnings.some(x=>x.includes('differs from planned')));assert(qa.warnings.some(x=>x.includes('No audio stream')));
+qa=analyzeQuality({probe:{format:{duration:'0',size:'0'},streams:[]},diagnosticLog:''});
+assert.strictEqual(qa.status,'failed');assert(qa.issues.some(x=>x.includes('No video stream')));assert(qa.issues.some(x=>x.includes('duration')));assert(qa.issues.some(x=>x.includes('size')));
+console.log('Video quality assurance checks passed.');

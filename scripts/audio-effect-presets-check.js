@@ -1,0 +1,10 @@
+const assert=require('assert');
+const fs=require('fs');
+const renderer=fs.readFileSync('src/renderer.js','utf8');
+assert(renderer.includes("EFFECT_PRESET_STORAGE_KEY='sync-grow-ai.audio-effect-presets.v1'"),'versioned local preset storage key missing');
+assert(renderer.includes("{id:'clean-voice',name:'Clean Voice',builtin:true"),'built-in clean voice preset missing');
+for(const token of ['Podcast Warmth','Ambient Space','Tight Punch','Wide Echo','data-effect-preset-select=','data-effect-preset-save=','data-effect-preset-apply=','data-effect-preset-delete=','localStorage.getItem(EFFECT_PRESET_STORAGE_KEY)','localStorage.setItem(EFFECT_PRESET_STORAGE_KEY','window.confirm(`Delete custom preset','recordAudioEdit()','persistAudioTimeline().then(renderAudioTimeline)']) assert(renderer.includes(token),`Missing preset workflow: ${token}`);
+assert(renderer.includes("customEffectPresets=[...customEffectPresets,preset].slice(-100)"),'custom preset count cap missing');
+assert(renderer.includes("filter(point=>point.timeSeconds<=Math.max(.05,Number(clip.durationSeconds)||10))"),'preset automation is not clipped to target duration');
+assert(renderer.includes('Built-in presets cannot be deleted'),'built-in deletion guard missing');
+console.log('Audio effect preset built-ins, local persistence, save/apply/delete, automation restoration, duration guard and history integration verified.');

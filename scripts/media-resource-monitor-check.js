@@ -1,0 +1,12 @@
+'use strict';
+const assert = require('assert');
+const Monitor = require('../src/media-resource-monitor');
+const result = Monitor.snapshot({ queue: [{status:'queued'},{status:'running'},{status:'failed',id:'bad',error:'codec error'}], memory: {rss:100,heapUsed:50,heapTotal:100}, totalMemory:1000, freeMemory:50, platform:'test', diskInfo:{totalBytes:1000,freeBytes:100,usedBytes:900}, cpuLoad:[1,2,3], now:'2026-01-01T00:00:00.000Z' });
+assert.equal(result.exports.queued,1); assert.equal(result.exports.running,1); assert.equal(result.exports.failed,1);
+assert.equal(result.memory.systemUsedPercent,95); assert.equal(result.disk.usedPercent,90);
+assert(result.warnings.some(x=>x.code==='SYSTEM_MEMORY_HIGH'));
+assert(result.warnings.some(x=>x.code==='DISK_SPACE_LOW'));
+assert.equal(result.recentFailures[0].error,'codec error');
+assert.equal(result.diagnostics.automaticResourceThrottling,false);
+assert.equal(Monitor.percent(1,0),null);
+console.log('Media resource monitor checks passed.');

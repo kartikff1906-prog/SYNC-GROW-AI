@@ -1,0 +1,13 @@
+'use strict';
+const assert = require('assert');
+const Bridge = require('../src/content-calendar-bridge');
+const plan = { id: 'p1', title: 'Weekly plan', platform: 'instagram', startDate: '2026-12-17', status: 'approved_draft', sourceLearningId: 'l1', sourceExperimentId: 'e1', ideas: [{ day: 1, format: 'Short test', hook: 'Try a new hook', objective: 'Test the opening' }, { day: 3, format: 'Educational', hook: 'Explain the idea', objective: 'Teach the concept' }] };
+const db = { strategyExecutionPlans: [plan], posts: [], activity: [] };
+let r = Bridge.addApprovedPlan(db, { planId: 'p1' });
+assert.equal(r.ok, true); assert.equal(r.created.length, 2); assert.equal(db.posts.length, 2);
+assert.equal(db.posts[0].status, 'Calendar draft'); assert.equal(db.posts[0].calendarDate, '2026-12-19');
+assert.equal(db.posts[0].sourcePlanId, 'p1'); assert.match(db.posts[0].schedulingNote, /not published/);
+r = Bridge.addApprovedPlan(db, { planId: 'p1' }); assert.equal(r.created.length, 0); assert.equal(db.posts.length, 2); assert.equal(r.skipped, 2);
+plan.status = 'draft_needs_approval'; assert.equal(Bridge.addApprovedPlan(db, { planId: 'p1' }).ok, false);
+assert.equal(Bridge.addApprovedPlan(db, { planId: 'missing' }).ok, false);
+console.log('Content calendar bridge checks passed.');

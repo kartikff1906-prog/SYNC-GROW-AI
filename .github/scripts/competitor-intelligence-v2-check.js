@@ -1,0 +1,12 @@
+const assert=require('assert');
+const E=require('../src/competitor-engine');
+const db={competitors:[]};
+const c=E.addCompetitor(db,{name:'Public Creator',platform:'YouTube',url:'https://youtube.com/@publiccreator'});
+E.addSnapshot(db,{competitorId:c.id,topic:'AI tools for students',format:'Short',views:1000,likes:80,comments:10,shares:5,sourceUrl:'https://youtube.com/watch?v=abc'});
+E.addSnapshot(db,{competitorId:c.id,topic:'Study productivity tips',format:'Short',views:800,likes:50,comments:8,shares:4});
+const report=E.researchOpportunities(db,{niche:'creator education',audience:'students'});
+assert.equal(report.sampleCount,2); assert.ok(Array.isArray(report.opportunities)); assert.ok(report.limitations.includes('manually supplied'));
+const originality=E.originalityReview(db,{draft:'AI tools for students: a practical guide'});
+assert.ok(originality.similaritySignal>=0&&originality.similaritySignal<=100); assert.ok(originality.method.includes('Jaccard'));
+assert.throws(()=>E.originalityReview(db,{draft:''}),/Enter a content idea/);
+console.log('Competitor Intelligence v2 checks passed');

@@ -1,0 +1,14 @@
+const fs=require('fs');
+const assert=require('assert');
+const renderer=fs.readFileSync('src/renderer.js','utf8');
+assert(renderer.includes('let effectAutomationClipboard=[];'),'in-memory effects clipboard missing');
+assert(renderer.includes('data-effect-copy=' )&&renderer.includes('data-effect-paste='),'copy/paste controls missing');
+const copy=renderer.slice(renderer.indexOf("panel.querySelectorAll('[data-effect-copy]')"),renderer.indexOf("panel.querySelectorAll('[data-effect-keyframe-add]')"));
+assert(copy.includes('effectAutomationClipboard=points.map'),'copy does not snapshot effect keyframes');
+assert(copy.includes('panel.querySelectorAll(\'[data-effect-paste]\')'),'paste controls are not enabled after copy');
+assert(copy.includes('sourceStart=effectAutomationClipboard[0].timeSeconds'),'paste is not aligned to first source keyframe');
+assert(copy.includes('Math.round(time*fps)/fps'),'paste does not snap to frame grid');
+assert(copy.includes('existing.some(point=>Math.abs(Number(point.timeSeconds)-snapped)<.0005)'),'paste does not protect existing keyframes');
+assert(copy.includes('clip.effectAutomation=[...existing,...added].sort'),'paste does not merge and sort points');
+assert(copy.includes('recordAudioEdit()')&&copy.includes('persistAudioTimeline().then(renderAudioTimeline)'),'paste does not persist or enter edit history');
+console.log('Effects automation copy/paste, relative alignment, frame snapping, duplicate protection and persistence verified.');

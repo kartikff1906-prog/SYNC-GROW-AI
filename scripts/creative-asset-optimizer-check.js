@@ -1,0 +1,2 @@
+'use strict';const assert=require('assert');const O=require('../src/creative-asset-optimizer');
+assert.equal(O.plan({path:'/tmp/a.png'}).kind,'image');assert.equal(O.plan({path:'/tmp/a.mov'}).outputExtension,'.mp4');assert.equal(O.plan({path:'/tmp/a.gif'}).ok,false);assert.equal(O.plan({path:'/tmp/a.mp3'}).ok,false);assert.equal(O.plan(null).ok,false);console.log('Creative asset optimizer checks passed.');

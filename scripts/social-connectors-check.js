@@ -1,0 +1,13 @@
+const assert=require('assert');
+const S=require('../src/social-connectors');
+const providers=S.PROVIDERS;
+assert.deepStrictEqual(Object.keys(providers),['youtube','tiktok','instagram','facebook','linkedin']);
+assert(providers.youtube.pkce && providers.tiktok.pkce,'Desktop public-client OAuth must use PKCE.');
+assert.strictEqual(providers.instagram.mode,'broker-required');
+assert.strictEqual(providers.facebook.mode,'broker-required');
+assert.strictEqual(providers.linkedin.mode,'broker-required');
+const status=S.publicStatus({socialAccounts:{youtube:{accessToken:'secret',accountName:'Creator'}}});
+assert(status.find(x=>x.id==='youtube').connected);
+assert(!JSON.stringify(status).includes('secret'),'Public status must never expose access tokens.');
+assert(status.find(x=>x.id==='tiktok').configured===false);
+console.log('Phase 13 social connector registry, token privacy and OAuth safety checks passed.');

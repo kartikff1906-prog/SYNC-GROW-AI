@@ -1,0 +1,12 @@
+const fs=require('fs');const assert=require('assert');
+const renderer=fs.readFileSync('src/renderer.js','utf8');
+const preload=fs.readFileSync('src/preload.js','utf8');
+const main=fs.readFileSync('src/main.js','utf8');
+assert(renderer.includes('id=\"commandRefresh\"'),'Command Center refresh control must exist');
+assert(renderer.includes('id=\"commandLiveSnapshot\"'),'Operational snapshot container must exist');
+assert(renderer.includes('getOperationsStatus()')&&renderer.includes('getSocialStatus()')&&renderer.includes('getBrainStatus()'),'Dashboard must read real local operations, social and brain status');
+assert(preload.includes('getOperationsStatus')&&preload.includes('getSocialStatus')&&preload.includes('getBrainStatus'),'Required preload methods must exist');
+assert(main.includes("secureHandle('operations:status'")&&main.includes("secureHandle('social:status'")&&main.includes("secureHandle('brain:status'"),'Required IPC status handlers must exist');
+assert(renderer.includes('on-demand snapshot')&&renderer.includes('not a live execution indicator'),'Dashboard must label snapshot limitations');
+assert(!renderer.includes('setInterval('),'Dashboard must not claim continuous polling');
+console.log('OMEGA Command Center 2.0 checks passed.');

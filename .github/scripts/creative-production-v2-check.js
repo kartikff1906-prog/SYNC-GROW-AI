@@ -1,0 +1,15 @@
+'use strict';
+const assert = require('assert');
+const E = require('../src/creative-production-engine');
+const pkg = { title: 'Creator workflow', platform: 'Instagram Reel', duration: '30 seconds', hook: 'How can you improve your creator workflow?', hookVariants: ['3 steps to improve your workflow'], scenes: [{ visual: 'Face camera', voiceover: 'Start here', onScreenText: 'Start' }, { visual: 'Screen demo', voiceover: 'Show steps', onScreenText: 'Steps' }, { visual: 'Close', voiceover: 'Try it', onScreenText: 'Try it' }], caption: 'A practical guide', factualClaims: ['A claim needing a source'] };
+const plan = E.buildProductionPlan(pkg);
+assert.strictEqual(plan.durationSeconds, 30);
+assert.strictEqual(plan.timeline[0].start, 0);
+assert.strictEqual(plan.timeline.at(-1).end, 30);
+assert.ok(plan.hookCandidates.length >= 2);
+assert.strictEqual(plan.qa.checks.length, 6);
+assert.ok(plan.evidenceNote.includes('not measured retention predictions'));
+assert.throws(() => E.buildProductionPlan(null));
+const short = E.buildProductionPlan({ ...pkg, duration: '4 seconds' });
+assert.strictEqual(short.durationSeconds, 5);
+console.log('Creative production v2 checks passed.');

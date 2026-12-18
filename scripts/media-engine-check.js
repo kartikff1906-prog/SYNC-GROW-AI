@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('assert');
+const M=require('../video-engine/media-engine');
+const p=M.getRenderProfile({format:'portrait',resolution:'full',quality:'balanced'});
+assert.strictEqual(p.width,1080);assert.strictEqual(p.height,1920);assert.strictEqual(p.codec,'h264');
+const wide=M.getRenderProfile({format:'landscape',resolution:'full',quality:'high'});
+assert.strictEqual(wide.width,1920);assert.strictEqual(wide.height,1080);assert.strictEqual(wide.crf,18);
+const square=M.getRenderProfile({format:'square',resolution:'standard',quality:'compact'});
+assert.strictEqual(square.width,720);assert.strictEqual(square.height,720);assert.strictEqual(square.crf,25);
+assert.match(M.buildVideoFilter(p),/scale=1080:1920/);
+assert.strictEqual(M.validateDuration(999),180);assert.strictEqual(M.validateDuration(-2),5);assert.strictEqual(M.validateDuration('bad'),30);
+assert.strictEqual(M.getRenderProfile({format:'unknown'}).format,'portrait');
+console.log('Media engine checks passed.');

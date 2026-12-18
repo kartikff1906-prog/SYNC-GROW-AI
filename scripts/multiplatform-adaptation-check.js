@@ -1,0 +1,14 @@
+'use strict';
+const assert = require('assert');
+const Engine = require('../src/creative-production-engine');
+const pkg = { id: 'pkg-1', title: 'Useful topic', platform: 'Instagram Reel', hook: 'How do you avoid this mistake?', script: 'Step one. Step two. Final takeaway.', caption: 'A useful caption', scenes: [{visual:'Talking head',voiceover:'Intro',onScreenText:'Intro'}] };
+const original = JSON.stringify(pkg);
+const result = Engine.adaptForPlatforms(pkg, ['Instagram Reels','YouTube Shorts','TikTok','LinkedIn','Unknown']);
+assert.strictEqual(result.variants.length, 4);
+assert.deepStrictEqual(result.variants.map(v=>v.platform), ['Instagram Reels','YouTube Shorts','TikTok','LinkedIn']);
+assert(result.variants.every(v=>v.review.status === 'Needs human review'));
+assert(result.variants.find(v=>v.platform==='LinkedIn').adaptedScript.includes('Practical takeaway'));
+assert.strictEqual(JSON.stringify(pkg), original, 'Source package must remain unchanged');
+assert.throws(()=>Engine.adaptForPlatforms(pkg, ['unsupported']), /Select at least one/);
+assert.throws(()=>Engine.adaptForPlatforms(null, ['TikTok']), /saved content package/);
+console.log('Multi-platform adaptation checks passed.');

@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('assert');
+const Engine=require('../src/ai-director-edit-engine');
+const project={blueprint:{scenes:[{id:'s1',durationSeconds:9,onScreenText:'Hook',brollSearchQuery:'creator at desk'},{id:'s2',durationSeconds:3,title:'Detail'}]},editSettings:{sceneSettings:{s1:{caption:'Keep me'}}}};
+const report={scenes:[{sceneId:'s1',confidence:.9,subjectBox:{x:.72,y:.2,width:.18,height:.5}},{sceneId:'s2',confidence:.1,subjectBox:{x:.2,y:.2,width:.5,height:.5}}]};
+const proposal=Engine.buildEditProposal(project,report);
+assert.strictEqual(proposal.status,'pending-approval');assert.strictEqual(proposal.scenes.length,2);
+assert.strictEqual(proposal.scenes[0].shot,'off-center-right');assert.strictEqual(proposal.scenes[1].shot,'balanced-wide');
+assert.throws(()=>Engine.applyApprovedProposal(project,{...proposal,status:'rejected'}),/pending edit proposal/);
+const result=Engine.applyApprovedProposal(project,proposal);
+assert.strictEqual(result.applied,2);assert.strictEqual(project.editSettings.sceneSettings.s1.caption,'Keep me');
+assert.strictEqual(project.editSettings.sceneSettings.s1.smartCrop.source,'director-edit-proposal');
+assert.strictEqual(project.editSettings.sceneSettings.s2.smartCrop,undefined);
+assert.strictEqual(project.directorEditProposal.status,'approved-and-applied');
+assert(project.history.some(x=>x.action==='director-edit-proposal-approved'));
+console.log('AI Director 2.0 proposal generation, conservative confidence handling, explicit approval, settings preservation and audit history checks passed.');

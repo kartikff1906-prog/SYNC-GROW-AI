@@ -1,0 +1,12 @@
+'use strict';
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const pkg = require('../package.json');
+const runner = fs.readFileSync(path.join(__dirname, 'run-check.js'), 'utf8');
+assert.strictEqual(pkg.version, '1.60.0');
+assert.strictEqual(pkg.scripts.check, 'node scripts/run-check.js');
+assert.ok(runner.includes('shell: false'));
+assert.ok(runner.includes('spawnSync(process.execPath'));
+assert.ok(runner.split('  [').length - 1 >= 210);
+console.log('Windows-safe sequential check runner contract passed.');

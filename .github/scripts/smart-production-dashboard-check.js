@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('assert');
+const fs=require('fs');
+const renderer=fs.readFileSync(require('path').join(__dirname,'../src/renderer.js'),'utf8');
+const preload=fs.readFileSync(require('path').join(__dirname,'../src/preload.js'),'utf8');
+assert(renderer.includes('OMEGA Smart Production Optimizer 2.0'));
+assert(renderer.includes('smartOptimizerDashboard'));
+assert(renderer.includes('smartOptimizerSearch'));
+assert(renderer.includes('data-smart-optimize'));
+assert(renderer.includes('Duplicate content groups'));
+assert(renderer.includes('No files or asset links are automatically deleted'));
+assert(preload.includes('getSmartOptimizationReport'));
+console.log('Smart production dashboard checks passed');

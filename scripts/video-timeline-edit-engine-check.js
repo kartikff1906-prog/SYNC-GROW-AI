@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('assert');const E=require('../src/video-timeline-edit-engine');
+const scenes=[{id:'a',durationSeconds:2.01},{id:'b',durationSeconds:3},{id:'c',durationSeconds:1.5}];
+let out=E.normalizeScenes(scenes,30);assert.deepStrictEqual(out.map(x=>x.startFrame),[0,60,150]);assert.strictEqual(out[0].durationSeconds,2);
+out=E.moveScene(out,'c','up',30);assert.deepStrictEqual(out.map(x=>x.id),['a','c','b']);assert.deepStrictEqual(out.map(x=>x.startFrame),[0,60,105]);
+out=E.setSceneDuration(out,'a',2.25,30);assert.strictEqual(out[0].durationFrames,68);assert.strictEqual(out[1].startFrame,68);
+assert.strictEqual(E.validateTimeline(out,30,30).ok,true);assert.strictEqual(E.validateTimeline([{id:'x',startSeconds:1,durationSeconds:2}],30,30).ok,false);
+out=E.splitSceneAtPlayhead(scenes,'a',1,30);assert.strictEqual(out.length,4);assert.strictEqual(out[0].durationFrames,30);assert.strictEqual(out[1].durationFrames,30);assert.strictEqual(out[1].sourceStartSeconds,1);assert.strictEqual(out[0].sourceSceneId,'a');assert.strictEqual(out[1].sourceSceneId,'a');
+out=E.trimSceneEdges(scenes,'b',0.5,0.5,30);assert.strictEqual(out[1].durationFrames,60);assert.strictEqual(out[1].sourceStartSeconds,0.5);
+assert.throws(()=>E.splitSceneAtPlayhead(scenes,'a',0,30));assert.throws(()=>E.trimSceneEdges(scenes,'b',1.5,1.5,30));
+assert.strictEqual(E.toFrame(1,30),30);assert.strictEqual(E.fromFrame(45,30),1.5);
+console.log('Video timeline frame grid, ripple timing, scene reorder, duration editing, split-at-playhead, source-aware edge trimming and validation checks passed.');

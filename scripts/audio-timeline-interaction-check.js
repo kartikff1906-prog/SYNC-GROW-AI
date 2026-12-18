@@ -1,0 +1,18 @@
+'use strict';
+const assert = require('assert');
+const { snapTime, moveClip, trimClip } = require('../src/audio-timeline-interaction');
+const base = { id: 'a', trackType: 'voice', startSeconds: 2, durationSeconds: 5, sourceStartSeconds: 1, volume: 1 };
+assert.strictEqual(snapTime(1.26, true, 0.1), 1.3);
+assert.strictEqual(snapTime(1.26, false), 1.26);
+const moved = moveClip(base, { startSeconds: 4.26, trackType: 'music' }, { snap: true, snapInterval: 0.5, timelineDuration: 30 });
+assert.strictEqual(moved.startSeconds, 4.5);
+assert.strictEqual(moved.trackType, 'music');
+assert.strictEqual(moved.durationSeconds, 5);
+const left = trimClip(base, 'left', 1, { snap: false, timelineDuration: 30 });
+assert.strictEqual(left.startSeconds, 3);
+assert.strictEqual(left.sourceStartSeconds, 2);
+assert.strictEqual(left.durationSeconds, 4);
+const right = trimClip(base, 'right', -2, { snap: false, timelineDuration: 30 });
+assert.strictEqual(right.durationSeconds, 3);
+assert.throws(() => trimClip(base, 'middle', 1), /edge/);
+console.log('Audio timeline drag, snap, cross-track move and trim interaction tests passed.');

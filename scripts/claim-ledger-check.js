@@ -1,0 +1,10 @@
+'use strict';
+const assert=require('assert');const E=require('../src/claim-ledger-engine');
+const db={researchEvidence:{items:[{id:'src1',title:'Source A',url:'https://example.com/a',source:'Example',publishedAt:'2026-12-01'}]}};
+assert.strictEqual(E.ensure(db).claims.length,0);const bad=E.add(db,{claim:'  '});assert.strictEqual(bad.ok,false);
+const created=E.add(db,{claim:'A testable factual statement',sourceIds:['src1'],conflictingNotes:'Another source disagrees'});assert.ok(created.ok);assert.strictEqual(created.item.status,'unverified');
+assert.strictEqual(E.decide(db,created.item.id,'verified','Checked original source').ok,true);assert.strictEqual(E.list(db).summary.verified,1);
+const noSource=E.add(db,{claim:'Unsupported claim'});assert.strictEqual(E.decide(db,noSource.item.id,'verified','').ok,false);
+assert.strictEqual(E.decide(db,noSource.item.id,'disputed','Conflicting reports').ok,true);
+assert.strictEqual(E.linkSource(db,noSource.item.id,'src1').ok,true);assert.strictEqual(E.list(db).claims[1].sources.length,1);
+assert.strictEqual(E.decide(db,'missing','verified','').ok,false);console.log('Claim ledger engine checks passed');

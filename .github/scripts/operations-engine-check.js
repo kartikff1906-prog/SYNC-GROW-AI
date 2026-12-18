@@ -1,0 +1,10 @@
+const assert=require('assert');
+const Ops=require('../src/operations-engine');
+const Brain=require('../src/agent-brain');
+const Workflow=require('../src/workflow-engine');
+const db={brain:{}}; Ops.ensure(db); assert.strictEqual(Brain.AGENTS.length,17);
+assert.strictEqual(Ops.authorize('publish').ok,false); assert.strictEqual(Ops.authorize('publish',{userApproved:true}).ok,true);
+assert.strictEqual(Ops.authorize('execute_shell').ok,false);
+Ops.setEmergencyStop(db,true,'test'); assert.strictEqual(Ops.status(db).emergencyStop,true);
+Ops.setEmergencyStop(db,false); assert.strictEqual(Ops.status(db).emergencyStop,false);
+(async()=>{const w=Workflow.createWorkflow(db,{name:'parallel-check',nodes:[{id:'a',agentId:'research',task:'A'},{id:'b',agentId:'analyst',task:'B'},{id:'c',agentId:'script',task:'C',dependsOn:['a','b']}]});let active=0,max=0;const result=await Workflow.executeWorkflow(db,w.id,{runAgent:async({nodeId})=>{active++;max=Math.max(max,active);await new Promise(r=>setTimeout(r,15));active--;return nodeId;},checkpoint:async()=>{},maxConcurrency:2});assert.strictEqual(result.status,'succeeded');assert.strictEqual(max,2);console.log('Operations engine checks passed.');})().catch(e=>{console.error(e);process.exit(1)});

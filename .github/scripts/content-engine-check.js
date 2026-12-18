@@ -1,0 +1,11 @@
+'use strict';
+const assert=require('assert');
+const E=require('../src/content-engine');
+const db={};assert.deepStrictEqual(E.ensure(db),[]);assert.ok(Array.isArray(db.contentPackages));
+const p=E.prepare({topic:'AI creator workflow',language:'Hinglish',duration:'30 seconds'});
+assert.ok(p.id&&p.script&&p.hook&&p.scenes.length>=2&&p.thumbnail.concept);
+assert.ok(p.quality&&p.quality.score>=0&&p.quality.score<=100);
+assert.ok(p.quality.disclaimer.includes('not a truth guarantee'));
+const risky=E.qualityReview({hook:'Guaranteed instant viral result',script:'Guaranteed 100% instant viral result',caption:'',scenes:[],factualClaims:[]});
+assert.ok(risky.checks.some(x=>x.level==='high'));
+console.log('Content engine checks passed.');

@@ -1,0 +1,11 @@
+const assert = require('assert');
+const Engine = require('../src/engineering-engine');
+const report = Engine.collectHealth({ root: process.cwd(), dataDir: process.cwd(), appVersion: 'test', nodeVersion: process.version, platform: process.platform, arch: process.arch });
+assert(report.checks.some(x => x.id === 'dependencies'));
+assert(report.checks.some(x => x.id === 'autoupdate' && x.status === 'ok'));
+assert(report.score >= 0 && report.score <= 100);
+const bench = Engine.benchmark(100);
+assert(bench.iterations === 100 && bench.elapsedMs >= 0);
+const dep = Engine.evaluateDependency('example', '^1.0.0', { version: '2.0.0', license: 'MIT', time: { '2.0.0': new Date().toISOString() } });
+assert(dep.latest === '2.0.0' && dep.approved === false);
+console.log('Engineering engine checks passed.');

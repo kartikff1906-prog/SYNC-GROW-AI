@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict');
+const api=require('../src/audio-preset-recovery-governance');
+const preset={id:'p1',revision:{revisionId:'r2',history:[{revisionId:'r1',snapshot:{tracks:[]},snapshotIntegrity:'verified'},{revisionId:'r2',snapshot:{tracks:[]},snapshotIntegrity:'verified'}]}};
+const approved={id:'plan1',action:'restore-snapshot',presetId:'p1',revisionId:'r1',integrity:'verified',state:'approved'};
+let result=api.validatePreflight(approved,{preset});
+assert.equal(result.status,'ready');assert.equal(result.ready,true);assert.equal(result.executionAllowed,false);
+assert.ok(result.checks.some(x=>x.code==='snapshot-integrity'&&x.status==='pass'));
+assert.equal(api.validatePreflight({...approved,state:'proposed'},{preset}).status,'blocked');
+assert.equal(api.validatePreflight(approved,{}).status,'blocked');
+assert.equal(api.validatePreflight({...approved,revisionId:'missing'},{preset}).ready,false);
+const damaged={...preset,revision:{...preset.revision,history:[{revisionId:'r1',snapshot:{},snapshotIntegrity:'damaged'}]}};
+assert.equal(api.validatePreflight(approved,{preset:damaged}).status,'blocked');
+const prune={...approved,action:'prune-snapshots',revisionId:null};
+assert.equal(api.validatePreflight(prune,{preset,retention:{candidates:[{revisionId:'old'}],blocked:0}}).status,'ready');
+assert.equal(api.validatePreflight(prune,{preset,retention:{candidates:[],blocked:2}}).status,'review');
+console.log('Audio preset recovery preflight checks passed.');

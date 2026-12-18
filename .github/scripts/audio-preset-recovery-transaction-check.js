@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('assert');const tx=require('../src/audio-preset-recovery-transaction');
+let r=tx.create({planId:'p1',presetId:'preset1',revisionId:'r1',action:'restore-snapshot'});assert(r.ok);let t=r.transaction;assert.equal(t.state,'draft');
+assert.equal(tx.recordPreflight(t,{planId:'other',ready:true}).reason,'ready-matching-preflight-required');
+r=tx.recordPreflight(t,{planId:'p1',ready:true,status:'ready',checks:[{code:'snapshot',status:'pass'}],checkedAt:'2026-12-17T00:00:00Z'});assert(r.ok);t=r.transaction;assert.equal(t.state,'preflighted');
+assert.equal(tx.recordCheckpoint(t,{reference:'backup-1',verified:false}).reason,'verified-checkpoint-required');r=tx.recordCheckpoint(t,{reference:'backup-1',verified:true});assert(r.ok);t=r.transaction;assert.equal(t.state,'checkpointed');
+assert.equal(tx.recordConfirmation(t,'yes').reason,'exact-confirmation-required');r=tx.recordConfirmation(t,'CONFIRM RECOVERY');assert(r.ok);t=r.transaction;assert.equal(t.state,'confirmed');assert.equal(t.executionPerformed,false);
+assert(tx.verify(t).ok);const packed=tx.serialize(t);assert(packed.ok);assert(tx.parse(packed.json).ok);
+const corrupt=JSON.parse(packed.json);corrupt.events[0].detail='tampered';assert.equal(tx.verify(corrupt).ok,false);assert.equal(tx.parse('{bad').reason,'invalid-json');
+assert.equal(tx.cancel(t).reason,'transaction-not-cancellable');
+let blocked=tx.create({planId:'p2',presetId:'preset2'}).transaction;r=tx.block(blocked,'risk threshold');assert(r.ok);assert.equal(r.transaction.state,'blocked');assert(tx.verify(r.transaction).ok);
+console.log('audio-preset-recovery-transaction-check: PASS');

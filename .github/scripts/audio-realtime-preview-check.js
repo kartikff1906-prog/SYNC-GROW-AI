@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('assert');
+const fs=require('fs');
+const path=require('path');
+const main=fs.readFileSync(path.join(__dirname,'../src/main.js'),'utf8');
+const preload=fs.readFileSync(path.join(__dirname,'../src/preload.js'),'utf8');
+const renderer=fs.readFileSync(path.join(__dirname,'../src/renderer.js'),'utf8');
+const styles=fs.readFileSync(path.join(__dirname,'../src/styles.css'),'utf8');
+assert(main.includes("secureHandle('video-project:audio-preview-data'"),'audio preview IPC handler is registered');
+assert(main.includes("validateMediaFile(String(payload?.input||''),'audio')"),'preview source is validated as audio');
+assert(main.includes('20*1024*1024'),'per-file preview size is bounded');
+assert(main.includes("bytes.toString('base64')"),'audio bytes are returned over the trusted local IPC bridge');
+assert(preload.includes('getVideoProjectAudioPreviewData'),'preload exposes the preview-data API');
+for(const marker of ['AudioContextClass','decodeAudioData','createBufferSource','source.start(when','source.stop(when+remaining)','audioPreviewSeek','40*1024*1024','#audioPreviewPlay','#audioPreviewStop','#audioPreviewSeek'])assert(renderer.includes(marker),`renderer preview feature contains ${marker}`);
+assert(renderer.includes('const hasSolo=clips.some(c=>c.solo&&!c.muted)'),'solo state is respected');
+assert(renderer.includes("filter(c=>!c.muted&&(!hasSolo||c.solo))"),'mute and solo filtering is applied');
+assert(styles.includes('.audio-preview-toolbar'),'preview controls are styled');
+console.log('Realtime audio preview IPC, local file limits, Web Audio scheduling, seek, mute/solo and UI wiring checks passed.');

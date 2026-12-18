@@ -1,0 +1,25 @@
+// Data-led content strategy. Uses only locally stored competitor observations,
+// workspace drafts/results and user-supplied memory; it does not fetch or scrape platforms.
+const crypto = require('crypto');
+const STOP = new Set('the and for with from your this that into about using best how what why are was you our their them they video reels short shorts tips guide tools ai'.split(' '));
+function words(value='') { return String(value).toLowerCase().replace(/[^a-z0-9\s-]/g,' ').split(/\s+/).filter(w=>w.length>2&&!STOP.has(w)); }
+function ensure(db){db.strategies=Array.isArray(db.strategies)?db.strategies.slice(0,50):[];return db;}
+function buildStrategy(db, opts={}) {
+  ensure(db); const competitors=Array.isArray(db.competitors)?db.competitors:[];
+  const samples=competitors.flatMap(c=>(c.snapshots||[]).map(s=>({...s,competitorName:c.name,platform:c.platform})));
+  const ownPosts=Array.isArray(db.posts)?db.posts:[];
+  const memory=db.brain?.semanticMemories||[];
+  const memoryText=memory.map(x=>x.text||'').join(' ');
+  const topicMap=new Map();
+  for(const s of samples){const k=String(s.topic||'').trim().toLowerCase();if(!k)continue;const t=topicMap.get(k)||{topic:s.topic,count:0,views:0,engagements:0,formats:{},competitors:new Set()};t.count++;t.views+=Number(s.views)||0;t.engagements+=(Number(s.likes)||0)+(Number(s.comments)||0)+(Number(s.shares)||0);t.formats[s.format||'Unknown']=(t.formats[s.format||'Unknown']||0)+1;t.competitors.add(s.competitorName);topicMap.set(k,t);}
+  const ownText=ownPosts.map(p=>`${p.title||''} ${p.script||''} ${p.caption||''}`).join(' ');const ownWords=new Set(words(ownText));
+  const candidates=[...topicMap.values()].map(t=>{const rate=t.views?t.engagements/t.views:0;const reach=Math.log10(1+t.views);const recurrence=Math.min(t.count/4,1);const evidence=Math.min(samples.length/10,1);const score=Math.round(Math.min(100,(rate*1000*.35+reach*8*.25+recurrence*25*.25+evidence*10*.15)));const overlap=words(t.topic).filter(w=>ownWords.has(w)).length;return {...t,competitors:[...t.competitors],engagementRate:t.views?Number((rate*100).toFixed(2)):null,score,overlap};}).sort((a,b)=>b.score-a.score);
+  const ideas=[];for(const t of candidates){const topicWords=words(t.topic);const gap=topicWords.filter(w=>!ownWords.has(w));const angle=gap.length?`A beginner-friendly, step-by-step explanation of ${t.topic}, with an original example and practical takeaway`:`A fresh case study or myth-vs-fact angle on ${t.topic}`;ideas.push({title:`${t.topic}: the practical creator guide`,topic:t.topic,angle,format:Object.entries(t.formats).sort((a,b)=>b[1]-a[1])[0]?.[0]||'Reel / Short',evidence:`${t.count} observed sample(s), ${t.competitors.length} competitor(s)`,observedEngagementRate:t.engagementRate,opportunityScore:t.score,reason:t.count>1?'Recurring topic in the supplied competitor sample.':'Observed once; treat as an exploratory signal.',originalityNote:'Do not reuse competitor wording, footage, structure or branding.'});}
+  const ownTopics=new Set(ownPosts.map(p=>String(p.title||'').toLowerCase()));
+  const defaults=['AI tools explained with a real beginner workflow','One creator problem solved in under 60 seconds','A practical comparison with transparent pros and cons','Common AI content myth: what actually works','Step-by-step tutorial with a downloadable checklist','Behind the scenes: how a short video is produced','Weekly creator tool roundup with source checks'];
+  const calendar=Array.from({length:7},(_,i)=>{const idea=ideas.find(x=>!ownTopics.has(x.title.toLowerCase())&&!ownTopics.has(x.topic.toLowerCase())&&x.opportunityScore>=20)||null;const fallback=defaults[i];return {day:i+1,format:i%3===1?'Carousel':'Reel / Short',topic:idea?.topic||fallback,hook:idea?`Stop scrolling: here is a practical way to ${idea.topic.toLowerCase()}.`:`Here is one practical thing creators can do: ${fallback.toLowerCase()}.`,angle:idea?.angle||`Create an original, evidence-led ${fallback.toLowerCase()} with a specific example.`,sourceBasis:idea?idea.evidence:'Editorial fallback; no competitor evidence required.'};});
+  const audienceHints=[...new Set(memory.filter(x=>/audience|preference|viewer|engagement/i.test(`${x.type} ${x.text}`)).slice(0,5).map(x=>String(x.text).slice(0,240)))];
+  const result={id:crypto.randomUUID(),createdAt:new Date().toISOString(),goal:String(opts.goal||'Grow a useful creator-tech audience').slice(0,240),sampleCount:samples.length,competitorCount:competitors.length,ownDraftCount:ownPosts.length,audienceHints,opportunities:ideas.slice(0,8),weeklyCalendar:calendar,guardrails:['Competitor metrics are user-entered observations, not verified live platform analytics.','Scores rank signals in this local sample; they are not predictions of reach or virality.','Validate factual claims and source links before production.','All ideas are original directions; do not copy competitor expression.','Publishing and public replies still require explicit approval.']};
+  db.strategies.unshift(result);db.strategies=db.strategies.slice(0,20);return result;
+}
+module.exports={ensure,buildStrategy};

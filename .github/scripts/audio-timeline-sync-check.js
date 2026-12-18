@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('assert');const Sync=require('../src/audio-timeline-sync');
+assert.strictEqual(Sync.normalizeFrameRate('30000/1001'),30000/1001);
+assert.strictEqual(Sync.secondsToFrame(1,30),30);assert.strictEqual(Sync.frameToSeconds(30,30),1);
+assert.strictEqual(Sync.snapTime(1.011,{fps:30,mode:'frame'}),1);
+const scenes=[{id:'s1',order:1,startSeconds:0},{id:'s2',order:2,startSeconds:4.04},{id:'s3',order:3,startSeconds:8}];
+const markers=Sync.getSceneMarkers(scenes,30);assert.strictEqual(markers[1].frame,121);
+assert.strictEqual(Sync.snapTime(4.08,{fps:30,mode:'scene',markers}),markers[1].timeSeconds);
+assert.strictEqual(Sync.snapTime(5.01,{fps:30,mode:'scene',markers}),5);
+const clip={id:'a1',startSeconds:3.9,durationSeconds:2,sourceStartSeconds:.5};const aligned=Sync.alignClipToScene(clip,markers,30);
+assert.strictEqual(aligned.startSeconds,121/30);assert.strictEqual(aligned.syncSceneId,'s2');assert.strictEqual(clip.startSeconds,3.9);
+assert.strictEqual(Sync.validateSync([{startSeconds:1,durationSeconds:2}],scenes,30,20).ok,true);
+assert.strictEqual(Sync.validateSync([{startSeconds:1.01,durationSeconds:2}],scenes,30,20).ok,false);
+console.log('Frame-accurate audio/video sync, scene markers, alignment and validation checks passed.');
