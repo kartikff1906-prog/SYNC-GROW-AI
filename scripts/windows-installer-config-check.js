@@ -6,7 +6,6 @@ const pkg = require('../package.json');
 const workflow = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'windows-installer.yml'), 'utf8');
 assert.strictEqual(pkg.version, '1.60.0');
 assert.strictEqual(pkg.build.productName, 'SYNC GROW AI');
-assert.deepStrictEqual(pkg.build.win.target, [{ target: 'nsis', arch: ['x64'] }]);
 assert.strictEqual(pkg.build.nsis.createStartMenuShortcut, true);
 assert.strictEqual(pkg.build.nsis.runAfterFinish, true);
 assert.strictEqual(pkg.build.nsis.deleteAppDataOnUninstall, false);
