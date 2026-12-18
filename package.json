@@ -35,16 +35,6 @@
       "OPENMONTAGE_AGPL_NOTICE.md",
       "src/pipeline.js"
     ],
-    "win": {
-  "target": [
-    {
-      "target": "nsis",
-      "arch": ["x64"]
-    }
-  ],
-  "icon": "assets/sync-grow-ai.ico",
-  "publisherName": "SYNC GROW AI"
-},
     "nsis": {
       "oneClick": false,
       "perMachine": false,
