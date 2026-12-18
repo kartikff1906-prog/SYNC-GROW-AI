@@ -37,8 +37,6 @@
     ],
     "win": {
       "target": "nsis",
-        }
-      ],
       "icon": "assets/sync-grow-ai.ico",
       "publisherName": "SYNC GROW AI"
     },
